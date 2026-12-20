@@ -4,12 +4,12 @@ lib.registerContext({
     options = {
       {
         title = locale('menu_get_knife'),
-        onSelect = function()
-            TriggerServerEvent('lusty94_butcher:server:GiveItems', 1)
-        end,
         icon = 'nui://ox_inventory/web/images/butcherknife.png',
         image = 'nui://ox_inventory/web/images/butcherknife.png',
         arrow = true,
+        onSelect = function()
+            TriggerServerEvent('lusty94_butcher:server:GiveItems', 1)
+        end,
       },
       {
         title = locale('menu_process_breast'),
