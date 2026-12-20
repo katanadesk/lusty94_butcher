@@ -850,14 +850,6 @@ end)
 
 
 
---function to display item images
-function ItemImage(img)
-	if InvType == 'ox' then
-		return "nui://ox_inventory/web/images/".. img.. '.png'
-	elseif InvType == 'qb' then
-		return "nui://qb-inventory/html/images/".. QBCore.Shared.Items[img].image
-	end
-end
 
 
 -- function to lock inventory to prevent exploits
