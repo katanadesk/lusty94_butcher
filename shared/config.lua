@@ -33,13 +33,6 @@ Config.CoreSettings = {
     Job = {
         Name = 'butcher', -- name of job in jobs.lua
     },
-    Notify = {
-        Type = 'qb', -- notification type, support for qb-core notify, okokNotify, mythic_notify and ox_lib notify
-        --use 'qb' for default qb-core notify
-        --use 'okok' for okokNotify
-        --use 'mythic' for myhthic_notify
-        --use 'ox' for ox_lib notify
-    }, 
     Target = {
         Type = 'qb', -- target script name support for qb-target and ox_target 
         --EDIT TARGETS.LUA TO ADD YOUR OWN CUSTOM TARGET SCRIPT        

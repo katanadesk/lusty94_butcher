@@ -1,26 +1,5 @@
 local QBCore = exports['qb-core']:GetCoreObject()
 local InvType = Config.CoreSettings.Inventory.Type
-local NotifyType = Config.CoreSettings.Notify.Type
-
-
---notification function
-local function SendNotify(src, msg, type, time, title)
-    if NotifyType == nil then print("Lusty94_Butcher: NotifyType Not Set in Config.CoreSettings.Notify.Type!") return end
-    if not title then title = "Buthcer" end
-    if not time then time = 5000 end
-    if not type then type = 'success' end
-    if not msg then print("Notification Sent With No Message") return end
-    if NotifyType == 'qb' then
-        TriggerClientEvent('QBCore:Notify', src, msg, type, time)
-    elseif NotifyType == 'okok' then
-        TriggerClientEvent('okokNotify:Alert', src, title, msg, time, type, Config.CoreSettings.Notify.Sound)
-    elseif NotifyType == 'mythic' then
-        TriggerClientEvent('mythic_notify:client:SendAlert', src, { type = type, text = msg, style = { ['background-color'] = '#00FF00', ['color'] = '#FFFFFF' } })
-    elseif NotifyType == 'ox' then 
-        TriggerClientEvent('ox_lib:notify', src, ({ title = title, description = msg, length = time, type = type, style = 'default'}))
-    end
-end
-
 
 --remove items
 local function removeItem(src, item, amount)
@@ -43,7 +22,7 @@ local function addItem(src, item, amount)
         if exports.ox_inventory:CanCarryItem(src, item, amount) then
             exports.ox_inventory:AddItem(src, item, amount)
         else
-            SendNotify(src, Config.Language.Notifications.CantCarry, 'error', 5000)
+            exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.CantCarry)
         end
     end
 end
@@ -58,7 +37,7 @@ local function addMoney(src, account, amount)
             if exports.ox_inventory:CanCarryItem(src, account, amount) then
                 exports.ox_inventory:AddItem(src, account, amount)
             else
-                SendNotify(src, Config.Language.Notifications.CantCarry, 'error', 5000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.CantCarry)
             end
         end
     end
@@ -389,9 +368,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenbreastpack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                SendNotify(src, 'You earned £'.. price * itemCount)
+                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
             else
-                SendNotify(src,Config.Language.Notifications.NothingToSell, 'error', 2000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
             end
         elseif item == 'chickenthighspack' then
             local price = Config.Selling.Items.ChickenThighs.Price
@@ -400,9 +379,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenthighspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                SendNotify(src, 'You earned £'.. price * itemCount)
+                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
             else
-                SendNotify(src,Config.Language.Notifications.NothingToSell, 'error', 2000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
             end
         elseif item == 'chickenwingspack' then
             local price = Config.Selling.Items.ChickenWings.Price
@@ -411,9 +390,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenwingspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                SendNotify(src, 'You earned £'.. price * itemCount)
+                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
             else
-                SendNotify(src,Config.Language.Notifications.NothingToSell, 'error', 2000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
             end
         elseif item == 'chickendrumstickspack' then
             local price = Config.Selling.Items.ChickenDrumsticks.Price
@@ -422,9 +401,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickendrumstickspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                SendNotify(src, 'You earned £'.. price * itemCount)
+                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
             else
-                SendNotify(src,Config.Language.Notifications.NothingToSell, 'error', 2000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
             end
         elseif item == 'chickenlegspack' then
             local price = Config.Selling.Items.ChickenLegs.Price
@@ -433,9 +412,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenlegspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                SendNotify(src, 'You earned £'.. price * itemCount)
+                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
             else
-                SendNotify(src,Config.Language.Notifications.NothingToSell, 'error', 2000)
+                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
             end
         end
     end

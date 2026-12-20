@@ -1,5 +1,4 @@
 local QBCore = exports['qb-core']:GetCoreObject()
-local NotifyType = Config.CoreSettings.Notify.Type
 local TargetType = Config.CoreSettings.Target.Type
 local InvType = Config.CoreSettings.Inventory.Type
 local ClothingType = Config.CoreSettings.Clothing.Type
@@ -9,23 +8,6 @@ PlayerJob = {}
 
 
 
---notification function
-local function SendNotify(msg,type,time,title)
-    if NotifyType == nil then print("Lusty94_Butcher: NotifyType Not Set in Config.CoreSettings.Notify.Type!") return end
-    if not title then title = "Butcher" end
-    if not time then time = 5000 end
-    if not type then type = 'success' end
-    if not msg then print("Notification Sent With No Message.") return end
-    if NotifyType == 'qb' then
-        QBCore.Functions.Notify(msg,type,time)
-    elseif NotifyType == 'okok' then
-        exports['okokNotify']:Alert(title, msg, time, type, true)
-    elseif NotifyType == 'mythic' then
-        exports['mythic_notify']:DoHudText(type, msg)
-    elseif NotifyType == 'ox' then
-        lib.notify({ title = title, description = msg, type = type, duration = time})
-    end
-end
 
 
 --blips
@@ -85,10 +67,10 @@ end)
 RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
     if onDuty then
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             if IsEntityAttached(chickenPed) then
-                SendNotify(Config.Language.Notifications.ChickenAlready, 'error', 2000)
+                exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.ChickenAlready)
             else
                 busy = true
                 LockInventory(true)
@@ -113,18 +95,18 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                     TaskPlayAnim(playerPed, dict, anim, 1.0, -1.0, 1.0, 51, 11, 0, 0, 0)
                     busy = false
                     LockInventory(false)
-                    SendNotify(Config.Language.Notifications.PickedChicken, 'success', 2000) 
+                    exports.qbx_core:Notify('Butcher', 'success', 5000, Config.Language.Notifications.PickedChicken)
                 else 
                     busy = false
                     LockInventory(false)
                     ClearPedTasks(playerPed)
-                    SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                 end
                 
             end
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -132,7 +114,7 @@ end)
 RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
     if onDuty then
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             if IsEntityAttached(chickenPed) then
                 RemoveAnimDict('move_weapon@jerrycan@generic')
@@ -148,21 +130,21 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                     anim = { dict = Config.Animations.PluckChicken.dict, clip = Config.Animations.PluckChicken.anim,},
                 }) then
                     TriggerServerEvent('lusty94_butcher:server:PluckChicken')
-                    SendNotify(Config.Language.Notifications.PluckedChicken, 'success', 2000)
+                    exports.qbx_core:Notify('Butcher', 'success', 5000, Config.Language.Notifications.PluckedChicken)
                     DeleteEntity(chickenPed)
                     busy = false
                     LockInventory(false)
                 else 
                     busy = false
                     LockInventory(false)
-                    SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                 end
             else
-                SendNotify(Config.Language.Notificiations.NoChicken, 'error', 2000)
+                exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NoChicken)
             end
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -175,7 +157,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
         local requiredItems = {"pluckedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -207,25 +189,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' plucked chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' plucked chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end 
 end)
 
@@ -236,7 +218,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -268,25 +250,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' processed chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -297,7 +279,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -329,26 +311,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' processed chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
-    endotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end 
 end)
 
@@ -359,7 +340,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -391,25 +372,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' processed chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end  
 end)
 
@@ -420,7 +401,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -452,25 +433,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' processed chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -481,7 +462,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -513,25 +494,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' processed chicken to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end 
 end)
 
@@ -544,7 +525,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
         local requiredItems = {"chickenbreast", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -576,25 +557,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' chicken breast & food packaging to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken breast & food packaging to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -605,7 +586,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
         local requiredItems = {"chickenthighs", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -637,25 +618,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' chicken thighs & food packaging to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken thighs & food packaging to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -666,7 +647,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
         local requiredItems = {"chickenwings", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -698,25 +679,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' chicken wings & food packaging to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken wings & food packaging to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end  
 end)
 
@@ -727,7 +708,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
         local requiredItems = {"chickendrumsticks", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -759,25 +740,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' chicken drumsticks & food packaging to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken drumsticks & food packaging to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end  
 end)
 
@@ -788,7 +769,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
         local requiredItems = {"chickenlegs", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            SendNotify(Config.Language.Notifications.Busy, 'error', 2000)
+            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
@@ -820,25 +801,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                                     end
                                 else
-                                    SendNotify(Config.Language.Notifications.NotEnough, 'error', 2000)
+                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
                                 end
                             end, amount)
                         else
-                            SendNotify(Config.Language.Notifications.InvalidAmount, 'error', 2000)
+                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
                         end
                     else
-                        SendNotify(Config.Language.Notifications.Cancelled, 'error', 2000)
+                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
                     end
                 else
-                    SendNotify('You need at least ' .. requiredAmount .. ' chicken legs & food packaging to do that!', 'error', 3000)
+                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken legs & food packaging to do that!')
                 end
             end, requiredItems)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end  
 end)
 
@@ -863,7 +844,7 @@ RegisterNetEvent('lusty94_butcher:client:GiveItems', function()
             TriggerServerEvent('lusty94_butcher:server:GiveItems', 2, amount)
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 
@@ -933,7 +914,7 @@ RegisterNetEvent('lusty94_butcher:client:SellItems', function()
             end
         end
     else
-        SendNotify(Config.Language.Notifications.Duty, 'error', 2000)
+        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
     end
 end)
 

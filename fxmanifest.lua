@@ -12,6 +12,12 @@ version '2.1.0'
 
 lua54 'yes'
 
+shared_scripts {
+    '@ox_lib/init.lua',
+    '@qbx_core/modules/lib.lua',
+	'shared/config.lua',
+}
+
 client_script {
     'client/butcher_client.lua',
     'shared/targets.lua',
@@ -24,10 +30,6 @@ server_scripts {
 }
 
 
-shared_scripts { 
-	'shared/config.lua',
-    '@ox_lib/init.lua'
-}
 
 escrow_ignore {
     'client/**.lua',
