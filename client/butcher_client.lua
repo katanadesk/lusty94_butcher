@@ -21,7 +21,7 @@ CreateThread(function()
             SetBlipColour(v.blip, v.colour)
             SetBlipAsShortRange(v.blip, true)
             BeginTextCommandSetBlipName('STRING')
-            AddTextComponentString(v.title)
+            AddTextComponentString(locale('blip_title'))
             EndTextCommandSetBlipName(v.blip)
         end
     end
@@ -40,7 +40,7 @@ CreateThread(function()
         exports['qb-target']:AddTargetEntity(butcherPed, {  options = { 
             { 
                 icon = 'fa-solid fa-bars', 
-                label = 'Sell Chicken Products', 
+                label = locale('target_sell_products'), 
                 event = 'lusty94_butcher:client:SellItems', 
                 job = Config.CoreSettings.Job.Name,
             } 
@@ -50,7 +50,7 @@ CreateThread(function()
             { 
                 name = 'butcherPed', 
                 icon = 'fa-solid fa-bars', 
-                label = 'Sell Chicken Products', 
+                label = locale('target_sell_products'), 
                 event = 'lusty94_butcher:client:SellItems', 
                 groups = Config.CoreSettings.Job.Name, 
                 distance = 2.0,
@@ -67,16 +67,16 @@ end)
 RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
     if onDuty then
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             if IsEntityAttached(chickenPed) then
-                exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.ChickenAlready)
+                exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('chicken_already'))
             else
                 busy = true
                 LockInventory(true)
                 if lib.progressCircle({ 
                     duration = Config.CoreSettings.Timers.Pick, 
-                    label = 'Picking chicken', 
+                    label = locale('progress_pick'), 
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
@@ -95,18 +95,18 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                     TaskPlayAnim(playerPed, dict, anim, 1.0, -1.0, 1.0, 51, 11, 0, 0, 0)
                     busy = false
                     LockInventory(false)
-                    exports.qbx_core:Notify('Butcher', 'success', 5000, Config.Language.Notifications.PickedChicken)
+                    exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('picked_chicken'))
                 else 
                     busy = false
                     LockInventory(false)
                     ClearPedTasks(playerPed)
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                 end
                 
             end
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -114,7 +114,7 @@ end)
 RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
     if onDuty then
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             if IsEntityAttached(chickenPed) then
                 RemoveAnimDict('move_weapon@jerrycan@generic')
@@ -122,7 +122,7 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                 LockInventory(true)
                 if lib.progressCircle({ 
                     duration = Config.CoreSettings.Timers.Pluck, 
-                    label = 'Plucking chicken', 
+                    label = locale('progress_pluck'), 
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
@@ -130,21 +130,21 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                     anim = { dict = Config.Animations.PluckChicken.dict, clip = Config.Animations.PluckChicken.anim,},
                 }) then
                     TriggerServerEvent('lusty94_butcher:server:PluckChicken')
-                    exports.qbx_core:Notify('Butcher', 'success', 5000, Config.Language.Notifications.PluckedChicken)
+                    exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('plucked_chicken'))
                     DeleteEntity(chickenPed)
                     busy = false
                     LockInventory(false)
                 else 
                     busy = false
                     LockInventory(false)
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                 end
             else
-                exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NoChicken)
+                exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('no_chicken'))
             end
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -157,15 +157,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
         local requiredItems = {"pluckedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -176,7 +176,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -189,25 +189,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' plucked chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_plucked')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end 
 end)
 
@@ -218,15 +218,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -237,7 +237,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -250,25 +250,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_processed')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -279,15 +279,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -298,7 +298,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -311,25 +311,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_processed')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end 
 end)
 
@@ -340,15 +340,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -359,7 +359,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -372,25 +372,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_processed')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end  
 end)
 
@@ -401,15 +401,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -420,7 +420,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -433,25 +433,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_processed')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -462,15 +462,15 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
         local requiredItems = {"processedchicken"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Process Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to process?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_process_title'), {
+                        { type = 'input', placeholder = locale('dialog_process_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to process: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_process_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -481,7 +481,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Processing Chicken',
+                                        label = locale('progress_process'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -494,25 +494,25 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' processed chicken to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_processed')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end 
 end)
 
@@ -525,15 +525,15 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
         local requiredItems = {"chickenbreast", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Pack Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to pack?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_pack_title'), {
+                        { type = 'input', placeholder = locale('dialog_pack_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to pack: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_pack_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -544,7 +544,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Packing Chicken',
+                                        label = locale('progress_pack'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -557,25 +557,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken breast & food packaging to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_breast')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -586,15 +586,15 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
         local requiredItems = {"chickenthighs", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Pack Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to pack?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_pack_title'), {
+                        { type = 'input', placeholder = locale('dialog_pack_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to pack: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_pack_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -605,7 +605,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Packing Chicken',
+                                        label = locale('progress_pack'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -618,25 +618,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken thighs & food packaging to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_thighs')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -647,15 +647,15 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
         local requiredItems = {"chickenwings", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Pack Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to pack?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_pack_title'), {
+                        { type = 'input', placeholder = locale('dialog_pack_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to pack: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_pack_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -666,7 +666,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Packing Chicken',
+                                        label = locale('progress_pack'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -679,25 +679,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken wings & food packaging to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_wings')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end  
 end)
 
@@ -708,15 +708,15 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
         local requiredItems = {"chickendrumsticks", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Pack Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to pack?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_pack_title'), {
+                        { type = 'input', placeholder = locale('dialog_pack_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to pack: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_pack_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -727,7 +727,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Packing Chicken',
+                                        label = locale('progress_pack'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -740,25 +740,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken drumsticks & food packaging to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_drumsticks')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end  
 end)
 
@@ -769,15 +769,15 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
         local requiredItems = {"chickenlegs", "foodpackaging"}
         local requiredAmount = 1 -- dont touch
         if busy then
-            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Busy)
+            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
             QBCore.Functions.TriggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
-                    local input = lib.inputDialog('Pack Chicken', {
-                        { type = 'input', placeholder = 'How many do you want to pack?', icon = 'question', disabled = true },
+                    local input = lib.inputDialog(locale('dialog_pack_title'), {
+                        { type = 'input', placeholder = locale('dialog_pack_question'), icon = 'question', disabled = true },
                         { type = 'slider', required = true, default = 1, min = 1, max = minAmount },
-                        { type = 'input', placeholder = 'You have enough to pack: ' .. amounts[1], icon = 'bars', disabled = true },
+                        { type = 'input', placeholder = locale('dialog_pack_available', amounts[1]), icon = 'bars', disabled = true },
                     })
                     if input then
                         local amount = tonumber(input[2])
@@ -788,7 +788,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                     LockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
-                                        label = 'Packing Chicken',
+                                        label = locale('progress_pack'),
                                         position = 'bottom',
                                         useWhileDead = false,
                                         canCancel = true,
@@ -801,25 +801,25 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                     else
                                         busy = false
                                         LockInventory(false)
-                                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
-                                    exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.NotEnough)
+                                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('not_enough'))
                                 end
                             end, amount)
                         else
-                            exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.InvalidAmount)
+                            exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('invalid_amount'))
                         end
                     else
-                        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Cancelled)
+                        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                     end
                 else
-                    exports.qbx_core:Notify('Butcher', 'error', 5000, 'You need at least ' .. requiredAmount .. ' chicken legs & food packaging to do that!')
+                    exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('need_items', requiredAmount, locale('item_legs')))
                 end
             end, requiredItems)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end  
 end)
 
@@ -829,10 +829,10 @@ end)
 --give items
 RegisterNetEvent('lusty94_butcher:client:GiveItems', function()
     if onDuty then
-        local input = lib.inputDialog('Food Packaging', {
+        local input = lib.inputDialog(locale('dialog_packaging_title'), {
             {
                 type = 'slider', 
-                label = 'How many do you want?',
+                label = locale('dialog_packaging_amount'),
                 icon = 'arrow-right',
                 min = 1,
                 max = 50,
@@ -844,7 +844,7 @@ RegisterNetEvent('lusty94_butcher:client:GiveItems', function()
             TriggerServerEvent('lusty94_butcher:server:GiveItems', 2, amount)
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -874,18 +874,18 @@ end
 --sell items
 RegisterNetEvent('lusty94_butcher:client:SellItems', function()
     if onDuty then
-        local input = lib.inputDialog('Seller', {
+        local input = lib.inputDialog(locale('dialog_seller_title'), {
             {
                 type = 'select',
-                label = 'Sell Items',
-                description = 'What do you want to sell?',
+                label = locale('dialog_seller_label'),
+                description = locale('dialog_seller_description'),
                 icon = 'arrow-right', 
                 options = { 
-                    {value = 'chickenbreastpack',       label = 'Chicken Breast Pack', },
-                    {value = 'chickenthighspack',       label = 'Chicken Thighs Pack', },
-                    {value = 'chickenwingspack',        label = 'Chicken Wings Pack', },
-                    {value = 'chickendrumstickspack',   label = 'Chicken Drum Sticks Pack', },
-                    {value = 'chickenlegspack',         label = 'Chicken Legs Pack', },
+                    {value = 'chickenbreastpack',       label = locale('sell_option_breast'), },
+                    {value = 'chickenthighspack',       label = locale('sell_option_thighs'), },
+                    {value = 'chickenwingspack',        label = locale('sell_option_wings'), },
+                    {value = 'chickendrumstickspack',   label = locale('sell_option_drumsticks'), },
+                    {value = 'chickenlegspack',         label = locale('sell_option_legs'), },
                 }, 
             },
         })
@@ -904,8 +904,8 @@ RegisterNetEvent('lusty94_butcher:client:SellItems', function()
                 price = Config.Selling.Items.ChickenLegs.Price
             end
             local alert = lib.alertDialog({
-                header = 'Market Information',
-                content = 'These sell for: '..Config.Selling.CashSymbol..price..' each',
+                header = locale('sell_info_title'),
+                content = locale('sell_info_content', Config.Selling.CashSymbol, price),
                 centered = true,
                 cancel = false,
             })
@@ -914,7 +914,7 @@ RegisterNetEvent('lusty94_butcher:client:SellItems', function()
             end
         end
     else
-        exports.qbx_core:Notify('Butcher', 'error', 5000, Config.Language.Notifications.Duty)
+        exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('duty'))
     end
 end)
 
@@ -968,6 +968,6 @@ AddEventHandler('onResourceStop', function(resource)
             DeletePed(chickenPed)
             ClearPedTasks(PlayerPedId())
         end
-        print('^5--<^3!^5>-- ^7| Lusty94 |^5 ^5--<^3!^5>--^7 Butcher Job V2.1.0 Stopped Successfully ^5--<^3!^5>--^7')
+        print(string.format('^5--<^3!^5>-- ^7| Lusty94 |^5 ^5--<^3!^5>--^7 %s ^5--<^3!^5>--^7', locale('console_stopped', GetResourceMetadata(GetCurrentResourceName(), 'version', 0))))
     end
 end)

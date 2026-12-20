@@ -21,7 +21,6 @@ Config.DebugPoly = false -- displays polyzone locations
 Config.Blips = {
     {
         useblip = true,
-        title = 'Cluckin Bell Butchers',
         colour = 5,
         id = 310,
         coords = vector3(-73.59, 6267.08, 31.32),
@@ -201,24 +200,5 @@ Config.Animations = {
     PackChicken = {
         dict = "mini@repair",
         anim = "fixing_a_player",
-    },
-}
-
-
-Config.Language = {
-    Notifications = {
-        Duty = 'You must be clocked on duty to proceed!',
-        Busy = 'You are already doing something!',
-        Cancelled = 'Action cancelled!',
-        CantCarry = 'You cant carry anymore!',
-        NoItems = 'You are missing items - check the requirements!',
-        InvalidAmount = 'You have entered an invalid amount!',
-        NotEnough = 'You dont have enough to do that!',
-        ChickenAlready = 'You have a chicken already!',
-        PickedChicken = 'You picked a chicken, now go and pluck it!',
-        PluckedChicken = 'You plucked a chicken now go process it!',
-        NoChicken = 'You dont have a chicken!',
-        MissingPlucked = 'You are missing a plucked chicken!',
-        NothingToSell = 'You dont have anything to sell!',
     },
 }

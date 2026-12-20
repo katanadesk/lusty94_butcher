@@ -22,7 +22,7 @@ local function addItem(src, item, amount)
         if exports.ox_inventory:CanCarryItem(src, item, amount) then
             exports.ox_inventory:AddItem(src, item, amount)
         else
-            exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.CantCarry)
+            exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
         end
     end
 end
@@ -37,7 +37,7 @@ local function addMoney(src, account, amount)
             if exports.ox_inventory:CanCarryItem(src, account, amount) then
                 exports.ox_inventory:AddItem(src, account, amount)
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.CantCarry)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
             end
         end
     end
@@ -368,9 +368,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenbreastpack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenthighspack' then
             local price = Config.Selling.Items.ChickenThighs.Price
@@ -379,9 +379,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenthighspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenwingspack' then
             local price = Config.Selling.Items.ChickenWings.Price
@@ -390,9 +390,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenwingspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickendrumstickspack' then
             local price = Config.Selling.Items.ChickenDrumsticks.Price
@@ -401,9 +401,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickendrumstickspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenlegspack' then
             local price = Config.Selling.Items.ChickenLegs.Price
@@ -412,9 +412,9 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
                 local itemCount = itemName.amount
                 removeItem(src, 'chickenlegspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, 'Butcher', 'success', 5000, 'You earned £' .. price * itemCount)
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
-                exports.qbx_core:Notify(src, 'Butcher', 'error', 5000, Config.Language.Notifications.NothingToSell)
+                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         end
     end
@@ -429,15 +429,15 @@ local function CheckVersion()
     PerformHttpRequest('https://raw.githubusercontent.com/Lusty94/UpdatedVersions/main/Butcher/version.txt', function(err, newestVersion, headers)
         local currentVersion = GetResourceMetadata(GetCurrentResourceName(), 'version')
         if not newestVersion then
-            print('^1[Lusty94_Butcher]^7: Unable to fetch the latest version.')
+            print(string.format('^1[Lusty94_Butcher]^7: %s', locale('console_version_error')))
             return
         end
         newestVersion = newestVersion:gsub('%s+', '')
-        currentVersion = currentVersion and currentVersion:gsub('%s+', '') or "Unknown"
+        currentVersion = currentVersion and currentVersion:gsub('%s+', '') or locale('console_version_unknown')
         if newestVersion == currentVersion then
-            print(string.format('^2[Lusty94_Butcher]^7: ^6You are running the latest version.^7 (^2v%s^7)', currentVersion))
+            print(string.format('^2[Lusty94_Butcher]^7: ^6%s^7 (^2v%s^7)', locale('console_version_latest'), currentVersion))
         else
-            print(string.format('^2[Lusty94_Butcher]^7: ^3Your version: ^1v%s^7 | ^2Latest version: ^2v%s^7\n^1Please update to the latest version | Changelogs can be found in the support discord.^7', currentVersion, newestVersion))
+            print(string.format('^2[Lusty94_Butcher]^7: ^3%s ^1v%s^7 | ^2%s ^2v%s^7\n^1%s^7', locale('console_version_current'), currentVersion, locale('console_version_newest'), newestVersion, locale('console_version_update')))
         end
     end)
 end

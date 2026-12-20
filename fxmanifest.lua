@@ -12,6 +12,8 @@ version '2.1.0'
 
 lua54 'yes'
 
+ox_lib 'locale'
+
 shared_scripts {
     '@ox_lib/init.lua',
     '@qbx_core/modules/lib.lua',
@@ -30,6 +32,9 @@ server_scripts {
 }
 
 
+files {
+    'locales/*.json',
+}
 
 escrow_ignore {
     'client/**.lua',
