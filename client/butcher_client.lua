@@ -64,9 +64,9 @@ end)
 -- function to lock inventory to prevent exploits
 local function LockInventory(toggle)
     if toggle then
-        LocalPlayer.state:set("inv_busy", true, true)
+        LocalPlayer.state.invBusy = true
     else
-        LocalPlayer.state:set("inv_busy", false, true)
+        LocalPlayer.state.invBusy = false
     end
 end
 
