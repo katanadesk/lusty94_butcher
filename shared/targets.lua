@@ -1,4 +1,4 @@
-for k, v in pairs(Config.InteractionLocations.JobAreas) do
+for _, v in pairs(Config.InteractionLocations.JobAreas) do
     exports.ox_target:addBoxZone({
         name = v.name,
         coords = v.coords,

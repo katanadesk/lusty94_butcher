@@ -11,7 +11,7 @@ PlayerJob = {}
 
 --blips
 CreateThread(function()
-    for k, v in pairs(Config.Blips) do
+    for _, v in pairs(Config.Blips) do
         if v.useblip then
             v.blip = AddBlipForCoord(v.coords.x, v.coords.y, v.coords.z)
             SetBlipSprite(v.blip, v.id)
@@ -943,7 +943,7 @@ AddEventHandler('onResourceStop', function(resource)
         busy = false
         exports.ox_target:removeLocalEntity(butcherPed, 'butcherPed')
         DeletePed(butcherPed)
-        for k, v in pairs(Config.InteractionLocations.JobAreas) do exports.ox_target:removeZone(v.name) end
+        for _, v in pairs(Config.InteractionLocations.JobAreas) do exports.ox_target:removeZone(v.name) end
         if IsEntityAttached(chickenPed) then
             DeletePed(chickenPed)
             ClearPedTasks(PlayerPedId())
