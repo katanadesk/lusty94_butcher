@@ -61,6 +61,14 @@ end)
 
 
 
+-- function to lock inventory to prevent exploits
+local function LockInventory(toggle)
+    if toggle then
+        LocalPlayer.state:set("inv_busy", true, true)
+    else
+        LocalPlayer.state:set("inv_busy", false, true)
+    end
+end
 
 -------------------------------------< PICK CHICKEN >----------------------------------
 
@@ -852,14 +860,6 @@ end)
 
 
 
--- function to lock inventory to prevent exploits
-function LockInventory(toggle)
-	if toggle then
-        LocalPlayer.state:set("inv_busy", true, true)
-    else 
-        LocalPlayer.state:set("inv_busy", false, true)
-    end
-end
 
 
 
