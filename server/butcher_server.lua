@@ -2,22 +2,19 @@ local QBCore = exports['qb-core']:GetCoreObject()
 
 --add items
 local function addItem(src, item, amount)
-    if exports.ox_inventory:CanCarryItem(src, item, amount) then
-        exports.ox_inventory:AddItem(src, item, amount)
-    else
+    local player = exports.qbx_core:GetPlayer(src)
+    local canCarryItem = exports.ox_inventory:CanCarryItem(src, item, amount)
+
+    if not player then
+        return
+    end
+
+    if not canCarryItem then
         exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
     end
-end
 
---add money
-local function addMoney(src, account, amount)
-    local Player = QBCore.Functions.GetPlayer(src)
-    if Player then
-        if exports.ox_inventory:CanCarryItem(src, account, amount) then
-            exports.ox_inventory:AddItem(src, account, amount)
-        else
-            exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
-        end
+    if player and canCarryItem then
+        exports.ox_inventory:AddItem(src, item, amount)
     end
 end
 
@@ -345,7 +342,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenbreastpack', itemCount)
-                addMoney(src, 'cash', price * itemCount)
+                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
@@ -356,7 +353,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenthighspack', itemCount)
-                addMoney(src, 'cash', price * itemCount)
+                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
@@ -367,7 +364,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenwingspack', itemCount)
-                addMoney(src, 'cash', price * itemCount)
+                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
@@ -378,7 +375,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickendrumstickspack', itemCount)
-                addMoney(src, 'cash', price * itemCount)
+                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
@@ -389,7 +386,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenlegspack', itemCount)
-                addMoney(src, 'cash', price * itemCount)
+                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
