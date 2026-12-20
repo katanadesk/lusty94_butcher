@@ -1,5 +1,4 @@
 local QBCore = exports['qb-core']:GetCoreObject()
-local InvType = Config.CoreSettings.Inventory.Type
 local ClothingType = Config.CoreSettings.Clothing.Type
 local onDuty, busy = true, false
 PlayerJob = {}

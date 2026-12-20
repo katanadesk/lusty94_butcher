@@ -32,11 +32,6 @@ Config.CoreSettings = {
     Job = {
         Name = 'butcher', -- name of job in jobs.lua
     },
-    Inventory = {
-        Type = 'qb', -- support for qb-inventory and ox_inventory
-        --use 'qb' for qb-inventory
-        --use 'ox' for ox_inventory
-    },    
     Clothing = {
         Type = 'qb' -- clothing type, support for qb-clothing and illenium-appearance
         --use 'qb' for qb-clothing

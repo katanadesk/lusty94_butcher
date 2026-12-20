@@ -1,29 +1,11 @@
 local QBCore = exports['qb-core']:GetCoreObject()
-local InvType = Config.CoreSettings.Inventory.Type
-
---remove items
-local function removeItem(src, item, amount)
-    if InvType == 'qb' then
-        if exports['qb-inventory']:RemoveItem(src, item, amount, false, false, false) then
-            TriggerClientEvent('qb-inventory:client:ItemBox', src, QBCore.Shared.Items[item], 'remove', amount)
-        end
-    elseif InvType == 'ox' then
-        exports.ox_inventory:RemoveItem(src, item, amount)
-    end
-end
 
 --add items
 local function addItem(src, item, amount)
-    if InvType == 'qb' then
-        if exports['qb-inventory']:AddItem(src, item, amount, false, false, false) then
-            TriggerClientEvent('qb-inventory:client:ItemBox', src, QBCore.Shared.Items[item], 'add', amount)
-        end
-    elseif InvType == 'ox' then
-        if exports.ox_inventory:CanCarryItem(src, item, amount) then
-            exports.ox_inventory:AddItem(src, item, amount)
-        else
-            exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
-        end
+    if exports.ox_inventory:CanCarryItem(src, item, amount) then
+        exports.ox_inventory:AddItem(src, item, amount)
+    else
+        exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
     end
 end
 
@@ -31,14 +13,10 @@ end
 local function addMoney(src, account, amount)
     local Player = QBCore.Functions.GetPlayer(src)
     if Player then
-        if InvType == 'qb' then
-            Player.Functions.AddMoney(account, amount)
-        elseif InvType == 'ox' then
-            if exports.ox_inventory:CanCarryItem(src, account, amount) then
-                exports.ox_inventory:AddItem(src, account, amount)
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
-            end
+        if exports.ox_inventory:CanCarryItem(src, account, amount) then
+            exports.ox_inventory:AddItem(src, account, amount)
+        else
+            exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('cant_carry'))
         end
     end
 end
@@ -202,7 +180,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChicken', function(amount)
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'pluckedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'pluckedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'processedchicken', returnAmount * amount)
     end
@@ -216,7 +194,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenBreast', function(amount)
     local requiredAmount = 1
     local returnAmount = 2
     if Player then
-        removeItem(src, 'processedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenbreast', returnAmount * amount)
     end
@@ -229,7 +207,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenThighs', function(amount)
     local requiredAmount = 1
     local returnAmount = 2
     if Player then
-        removeItem(src, 'processedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenthighs', returnAmount * amount)
     end
@@ -242,7 +220,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenWings', function(amount)
     local requiredAmount = 1
     local returnAmount = 2
     if Player then
-        removeItem(src, 'processedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenwings', returnAmount * amount)
     end
@@ -255,7 +233,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenDrumSticks', function(amo
     local requiredAmount = 1
     local returnAmount = 2
     if Player then
-        removeItem(src, 'processedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickendrumsticks', returnAmount * amount)
     end 
@@ -268,7 +246,7 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenLegs', function(amount)
     local requiredAmount = 1
     local returnAmount = 2
     if Player then
-        removeItem(src, 'processedchicken', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenlegs', returnAmount * amount)
     end 
@@ -284,9 +262,9 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenBreast', function(amount)
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'chickenbreast', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'chickenbreast', requiredAmount * amount)
         Wait(250)
-        removeItem(src, 'foodpackaging', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenbreastpack', returnAmount * amount)
     end 
@@ -299,9 +277,9 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenThighs', function(amount)
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'chickenthighs', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'chickenthighs', requiredAmount * amount)
         Wait(250)
-        removeItem(src, 'foodpackaging', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenthighspack', returnAmount * amount)
     end 
@@ -314,9 +292,9 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenWings', function(amount)
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'chickenwings', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'chickenwings', requiredAmount * amount)
         Wait(250)
-        removeItem(src, 'foodpackaging', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenwingspack', returnAmount * amount)
     end  
@@ -329,9 +307,9 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenDrumSticks', function(amount
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'chickendrumsticks', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'chickendrumsticks', requiredAmount * amount)
         Wait(250)
-        removeItem(src, 'foodpackaging', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickendrumstickspack', returnAmount * amount)
     end 
@@ -344,9 +322,9 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenLegs', function(amount)
     local requiredAmount = 1
     local returnAmount = 1
     if Player then
-        removeItem(src, 'chickenlegs', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'chickenlegs', requiredAmount * amount)
         Wait(250)
-        removeItem(src, 'foodpackaging', requiredAmount * amount)
+        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
         Wait(250)
         addItem(src, 'chickenlegspack', returnAmount * amount)
     end 
@@ -366,7 +344,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             local itemName = Player.Functions.GetItemByName('chickenbreastpack')
             if itemName then
                 local itemCount = itemName.amount
-                removeItem(src, 'chickenbreastpack', itemCount)
+                exports.ox_inventory:RemoveItem(src, 'chickenbreastpack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
@@ -377,7 +355,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             local itemName = Player.Functions.GetItemByName('chickenthighspack')
             if itemName then
                 local itemCount = itemName.amount
-                removeItem(src, 'chickenthighspack', itemCount)
+                exports.ox_inventory:RemoveItem(src, 'chickenthighspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
@@ -388,7 +366,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             local itemName = Player.Functions.GetItemByName('chickenwingspack')
             if itemName then
                 local itemCount = itemName.amount
-                removeItem(src, 'chickenwingspack', itemCount)
+                exports.ox_inventory:RemoveItem(src, 'chickenwingspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
@@ -399,7 +377,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             local itemName = Player.Functions.GetItemByName('chickendrumstickspack')
             if itemName then
                 local itemCount = itemName.amount
-                removeItem(src, 'chickendrumstickspack', itemCount)
+                exports.ox_inventory:RemoveItem(src, 'chickendrumstickspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
@@ -410,7 +388,7 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
             local itemName = Player.Functions.GetItemByName('chickenlegspack')
             if itemName then
                 local itemCount = itemName.amount
-                removeItem(src, 'chickenlegspack', itemCount)
+                exports.ox_inventory:RemoveItem(src, 'chickenlegspack', itemCount)
                 addMoney(src, 'cash', price * itemCount)
                 exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
             else
