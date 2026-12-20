@@ -1,5 +1,4 @@
 local QBCore = exports['qb-core']:GetCoreObject()
-local TargetType = Config.CoreSettings.Target.Type
 local InvType = Config.CoreSettings.Inventory.Type
 local ClothingType = Config.CoreSettings.Clothing.Type
 local onDuty, busy = true, false
@@ -36,27 +35,16 @@ CreateThread(function()
     SetEntityInvincible(butcherPed, true)
     SetBlockingOfNonTemporaryEvents(butcherPed, true)
     TaskStartScenarioInPlace(butcherPed, 'WORLD_HUMAN_CLIPBOARD', 0, true)
-    if TargetType == 'qb' then
-        exports['qb-target']:AddTargetEntity(butcherPed, {  options = { 
-            { 
-                icon = 'fa-solid fa-bars', 
-                label = locale('target_sell_products'), 
-                event = 'lusty94_butcher:client:SellItems', 
-                job = Config.CoreSettings.Job.Name,
-            } 
-        }, distance = 2.0, })
-    elseif TargetType == 'ox' then
-        exports.ox_target:addLocalEntity(butcherPed, { 
-            { 
-                name = 'butcherPed', 
-                icon = 'fa-solid fa-bars', 
-                label = locale('target_sell_products'), 
-                event = 'lusty94_butcher:client:SellItems', 
-                groups = Config.CoreSettings.Job.Name, 
-                distance = 2.0,
-            }
-        })
-    end
+    exports.ox_target:addLocalEntity(butcherPed, {
+        {
+            name = 'butcherPed',
+            icon = 'fa-solid fa-bars',
+            label = locale('target_sell_products'),
+            event = 'lusty94_butcher:client:SellItems',
+            groups = Config.CoreSettings.Job.Name,
+            distance = 2.0,
+        }
+    })
 end)
 
 
@@ -953,9 +941,9 @@ end)
 AddEventHandler('onResourceStop', function(resource)
 	if resource == GetCurrentResourceName() then
         busy = false
-        if TargetType == 'qb' then exports['qb-target']:RemoveTargetEntity(butcherPed, 'butcherPed') elseif TargetType == 'ox' then exports.ox_target:removeLocalEntity(butcherPed, 'butcherPed') end
+        exports.ox_target:removeLocalEntity(butcherPed, 'butcherPed')
         DeletePed(butcherPed)
-        for k, v in pairs(Config.InteractionLocations.JobAreas) do if TargetType == 'qb' then exports['qb-target']:RemoveZone(v.name) elseif TargetType == 'ox' then exports.ox_target:removeZone(v.name) end end
+        for k, v in pairs(Config.InteractionLocations.JobAreas) do exports.ox_target:removeZone(v.name) end
         if IsEntityAttached(chickenPed) then
             DeletePed(chickenPed)
             ClearPedTasks(PlayerPedId())
