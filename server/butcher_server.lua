@@ -400,7 +400,7 @@ end)
 
 --------------< VERSION CHECK >-------------
 
-local function CheckVersion()
+local function checkVersion()
     PerformHttpRequest('https://raw.githubusercontent.com/Lusty94/UpdatedVersions/main/Butcher/version.txt', function(err, newestVersion, headers)
         local currentVersion = GetResourceMetadata(GetCurrentResourceName(), 'version')
         if not newestVersion then
@@ -417,4 +417,4 @@ local function CheckVersion()
     end)
 end
 
-CheckVersion()
+checkVersion()
