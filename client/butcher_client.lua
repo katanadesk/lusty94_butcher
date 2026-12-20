@@ -49,7 +49,7 @@ end)
 
 
 -- function to lock inventory to prevent exploits
-local function LockInventory(toggle)
+local function lockInventory(toggle)
     if toggle then
         LocalPlayer.state.invBusy = true
     else
@@ -68,7 +68,7 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                 exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('chicken_already'))
             else
                 busy = true
-                LockInventory(true)
+                lockInventory(true)
                 if lib.progressCircle({ 
                     duration = Config.CoreSettings.Timers.Pick, 
                     label = locale('progress_pick'), 
@@ -89,11 +89,11 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                     lib.requestAnimDict(dict, 10000)
                     TaskPlayAnim(playerPed, dict, anim, 1.0, -1.0, 1.0, 51, 11, 0, 0, 0)
                     busy = false
-                    LockInventory(false)
+                    lockInventory(false)
                     exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('picked_chicken'))
                 else 
                     busy = false
-                    LockInventory(false)
+                    lockInventory(false)
                     ClearPedTasks(playerPed)
                     exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                 end
@@ -114,7 +114,7 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
             if IsEntityAttached(chickenPed) then
                 RemoveAnimDict('move_weapon@jerrycan@generic')
                 busy = true
-                LockInventory(true)
+                lockInventory(true)
                 if lib.progressCircle({ 
                     duration = Config.CoreSettings.Timers.Pluck, 
                     label = locale('progress_pluck'), 
@@ -128,10 +128,10 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                     exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('plucked_chicken'))
                     DeleteEntity(chickenPed)
                     busy = false
-                    LockInventory(false)
+                    lockInventory(false)
                 else 
                     busy = false
-                    LockInventory(false)
+                    lockInventory(false)
                     exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                 end
             else
@@ -168,7 +168,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:PluckedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -180,10 +180,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChicken', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -229,7 +229,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -241,10 +241,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenBreast', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -290,7 +290,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -302,10 +302,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenThighs', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -351,7 +351,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -363,10 +363,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenWings', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -412,7 +412,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -424,10 +424,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenDrumSticks', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -473,7 +473,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_process'),
@@ -485,10 +485,10 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenLegs', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -536,7 +536,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ChickenBreast', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_pack'),
@@ -548,10 +548,10 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenBreast', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -597,7 +597,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ChickenThighs', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_pack'),
@@ -609,10 +609,10 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenThighs', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -658,7 +658,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ChickenWings', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_pack'),
@@ -670,10 +670,10 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenWings', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -719,7 +719,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ChickenDrumSticks', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_pack'),
@@ -731,10 +731,10 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenDrumSticks', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
@@ -780,7 +780,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                             QBCore.Functions.TriggerCallback('lusty94_butcher:get:ChickenLegs', function(HasItems)
                                 if HasItems then
                                     busy = true
-                                    LockInventory(true)
+                                    lockInventory(true)
                                     if lib.progressCircle({
                                         duration = 3000 * amount, -- edit processing timer here
                                         label = locale('progress_pack'),
@@ -792,10 +792,10 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenLegs', amount)
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                     else
                                         busy = false
-                                        LockInventory(false)
+                                        lockInventory(false)
                                         exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('cancelled'))
                                     end
                                 else
