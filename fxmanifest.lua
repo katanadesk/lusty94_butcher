@@ -16,11 +16,12 @@ ox_lib 'locale'
 
 shared_scripts {
     '@ox_lib/init.lua',
-    '@qbx_core/modules/lib.lua',
+    '@qbx_core/modules/lib.lua', -- the qbx table: plates, vehicles, drawText and more
 	'shared/config.lua',
 }
 
 client_script {
+    '@qbx_core/modules/playerdata.lua', -- keeps QBX.PlayerData up to date
     'client/butcher_client.lua',
     'shared/targets.lua',
     'shared/menus.lua',
