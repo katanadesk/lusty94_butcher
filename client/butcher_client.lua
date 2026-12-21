@@ -1,3 +1,4 @@
+local config = require 'shared.config'
 local QBCore = exports['qb-core']:GetCoreObject()
 local onDuty, busy = true, false
 PlayerJob = {}
@@ -9,8 +10,8 @@ PlayerJob = {}
 
 --blips
 local function createButcherBlip()
-    if not Config.Blip.enable then return end
-    local ButcherBlip = AddBlipForCoord(Config.Blip.coords.x, Config.Blip.coords.y, Config.Blip.coords.z)
+    if not config.blipEnable then return end
+    local ButcherBlip = AddBlipForCoord(config.blipCoords.x, config.blipCoords.y, config.blipCoords.z)
     SetBlipSprite(ButcherBlip, 310)
     SetBlipColour(ButcherBlip, 5)
     SetBlipScale(ButcherBlip, 0.8)
@@ -22,8 +23,8 @@ end
 
 --selling ped
 local function createButcherPed()
-    local pedModel = Config.Selling.PedModel
-    local pedCoords = Config.Selling.Location
+    local pedModel = config.sellingPedModel
+    local pedCoords = config.sellingLocation
     lib.requestModel(pedModel, 10000)
     butcherPed = CreatePed(0, pedModel, pedCoords.x, pedCoords.y, pedCoords.z, true, false)
     SetEntityHeading(butcherPed, pedCoords.w)
@@ -37,7 +38,7 @@ local function createButcherPed()
             icon = 'fa-solid fa-bars',
             label = locale('target_sell_products'),
             event = 'lusty94_butcher:client:SellItems',
-            groups = Config.CoreSettings.Job.Name,
+            groups = config.jobName,
             distance = 2.0,
         }
     })
@@ -67,13 +68,13 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                 busy = true
                 lockInventory(true)
                 if lib.progressCircle({ 
-                    duration = Config.CoreSettings.Timers.Pick, 
+                    duration = config., 
                     label = locale('progress_pick'), 
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
                     disable = { car = true, move = true, }, 
-                    anim = { dict = Config.Animations.PickChicken.dict, clip = Config.Animations.PickChicken.anim,},
+                    anim = { dict = config.pickChicken.dict, clip = config.pickChicken.anim,},
                 }) then
                     local playerPed = PlayerPedId()
                     local playerCoords = GetEntityCoords(playerPed)
@@ -113,13 +114,13 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                 busy = true
                 lockInventory(true)
                 if lib.progressCircle({ 
-                    duration = Config.CoreSettings.Timers.Pluck, 
+                    duration = config.pluckTime, 
                     label = locale('progress_pluck'), 
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
                     disable = { car = true, move = true, },
-                    anim = { dict = Config.Animations.PluckChicken.dict, clip = Config.Animations.PluckChicken.anim,},
+                    anim = { dict = config.pluckChicken.dict, clip = config.pluckChicken.anim,},
                 }) then
                     TriggerServerEvent('lusty94_butcher:server:PluckChicken')
                     exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('plucked_chicken'))
@@ -173,7 +174,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChicken', amount)
                                         busy = false
@@ -234,7 +235,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenBreast', amount)
                                         busy = false
@@ -295,7 +296,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenThighs', amount)
                                         busy = false
@@ -356,7 +357,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenWings', amount)
                                         busy = false
@@ -417,7 +418,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenDrumSticks', amount)
                                         busy = false
@@ -478,7 +479,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.ProcessChicken.dict, clip = Config.Animations.ProcessChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenLegs', amount)
                                         busy = false
@@ -541,7 +542,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.PackChicken.dict, clip = Config.Animations.PackChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenBreast', amount)
                                         busy = false
@@ -602,7 +603,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.PackChicken.dict, clip = Config.Animations.PackChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenThighs', amount)
                                         busy = false
@@ -663,7 +664,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.PackChicken.dict, clip = Config.Animations.PackChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenWings', amount)
                                         busy = false
@@ -724,7 +725,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.PackChicken.dict, clip = Config.Animations.PackChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenDrumSticks', amount)
                                         busy = false
@@ -785,7 +786,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = Config.Animations.PackChicken.dict, clip = Config.Animations.PackChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenLegs', amount)
                                         busy = false
@@ -869,19 +870,19 @@ RegisterNetEvent('lusty94_butcher:client:SellItems', function()
             local item = tostring(input[1])
             local price
             if item == 'chickenbreastpack' then 
-                price = Config.Selling.Items.ChickenBreast.Price 
+                price = config.sellingItems.chickenBreast.price 
             elseif item == 'chickenthighspack' then 
-                price = Config.Selling.Items.ChickenThighs.Price 
+                price = config.sellingItems.chickenThighs.price 
             elseif item == 'chickenwingspack' then 
-                price = Config.Selling.Items.ChickenWings.Price 
+                price = config.sellingItems.chickenWings.price 
             elseif item == 'chickendrumstickspack' then 
-                price = Config.Selling.Items.ChickenDrumsticks.Price 
+                price = config.sellingItems.chickenDrumsticks.price 
             elseif item == 'chickenlegspack' then 
-                price = Config.Selling.Items.ChickenLegs.Price
+                price = config.sellingItems.chickenLegs.price
             end
             local alert = lib.alertDialog({
                 header = locale('sell_info_title'),
-                content = locale('sell_info_content', Config.Selling.CashSymbol, price),
+                content = locale('sell_info_content', config.cashSymbol, price),
                 centered = true,
                 cancel = false,
             })
@@ -906,7 +907,7 @@ RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     QBCore.Functions.GetPlayerData(function(PlayerData)
         PlayerJob = PlayerData.job
         if PlayerData.job.onduty then
-            if PlayerJob.type == Config.CoreSettings.Job.Name then
+            if PlayerJob.type == config.jobName then
                 TriggerServerEvent("QBCore:ToggleDuty")
             end
         end
@@ -935,7 +936,7 @@ AddEventHandler('onResourceStop', function(resource)
         busy = false
         exports.ox_target:removeLocalEntity(butcherPed, 'butcherPed')
         DeletePed(butcherPed)
-        for _, v in pairs(Config.InteractionLocations.JobAreas) do exports.ox_target:removeZone(v.name) end
+        for _, v in pairs(config.jobAreas) do exports.ox_target:removeZone(v.name) end
         if IsEntityAttached(chickenPed) then
             DeletePed(chickenPed)
             ClearPedTasks(PlayerPedId())

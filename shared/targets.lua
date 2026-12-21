@@ -1,14 +1,16 @@
-for _, v in pairs(Config.InteractionLocations.JobAreas) do
+local config = require 'shared.config'
+
+for _, v in pairs(config.jobAreas) do
     exports.ox_target:addBoxZone({
         name = v.name,
         coords = v.coords,
         size = v.size,
         rotation = v.heading,
-        debug = Config.DebugPoly,
+        debug = config.debugPoly,
         options = {
             {
                 name = v.name,
-                groups = Config.CoreSettings.Job.Name,
+                groups = config.jobName,
                 event = v.event,
                 label = v.label,
                 icon = v.icon,

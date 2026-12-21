@@ -1,3 +1,4 @@
+local config = require 'shared.config'
 local QBCore = exports['qb-core']:GetCoreObject()
 
 --add items
@@ -337,57 +338,57 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
     local Player = QBCore.Functions.GetPlayer(src)
     if Player then
         if item == 'chickenbreastpack' then
-            local price = Config.Selling.Items.ChickenBreast.Price
+            local price = config.sellingItems.chickenBreast.price
             local itemName = Player.Functions.GetItemByName('chickenbreastpack')
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenbreastpack', itemCount)
                 exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenthighspack' then
-            local price = Config.Selling.Items.ChickenThighs.Price
+            local price = config.sellingItems.chickenThighs.price
             local itemName = Player.Functions.GetItemByName('chickenthighspack')
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenthighspack', itemCount)
                 exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenwingspack' then
-            local price = Config.Selling.Items.ChickenWings.Price
+            local price = config.sellingItems.chickenWings.price
             local itemName = Player.Functions.GetItemByName('chickenwingspack')
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenwingspack', itemCount)
                 exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickendrumstickspack' then
-            local price = Config.Selling.Items.ChickenDrumsticks.Price
+            local price = config.sellingItems.chickenDrumsticks.price
             local itemName = Player.Functions.GetItemByName('chickendrumstickspack')
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickendrumstickspack', itemCount)
                 exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
         elseif item == 'chickenlegspack' then
-            local price = Config.Selling.Items.ChickenLegs.Price
+            local price = config.sellingItems.chickenLegs.price
             local itemName = Player.Functions.GetItemByName('chickenlegspack')
             if itemName then
                 local itemCount = itemName.amount
                 exports.ox_inventory:RemoveItem(src, 'chickenlegspack', itemCount)
                 exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', Config.Selling.CashSymbol, price * itemCount))
+                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
             else
                 exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
             end
