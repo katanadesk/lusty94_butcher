@@ -60,7 +60,7 @@
   "console_version_latest": "You are running the latest version.",
   "console_version_current": "Your version:",
   "console_version_newest": "Latest version:",
-  "console_version_update": "Please update to the latest version | Changelogs can be found in the support discord.",
+  "console_version_update": "Please update to the latest version.",
   "console_version_unknown": "Unknown",
   "console_stopped": "Butcher Job V%s Stopped Successfully"
 }

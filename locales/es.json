@@ -60,7 +60,7 @@
   "console_version_latest": "Estás usando la última versión.",
   "console_version_current": "Tu versión:",
   "console_version_newest": "Última versión:",
-  "console_version_update": "Actualiza a la última versión | Los registros de cambios están en el Discord de soporte.",
+  "console_version_update": "Actualiza a la última versión.",
   "console_version_unknown": "Desconocida",
   "console_stopped": "Trabajo de carnicero V%s detenido correctamente"
 }
