@@ -68,7 +68,7 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                 busy = true
                 lockInventory(true)
                 if lib.progressCircle({ 
-                    duration = config., 
+                    duration = config.pickTime, 
                     label = locale('progress_pick'), 
                     position = 'bottom', 
                     useWhileDead = false, 
