@@ -23,9 +23,11 @@ end
 
 --selling ped
 local function createButcherPed()
-    lib.requestModel(Config.Selling.PedModel, 10000)
-    butcherPed = CreatePed(0, Config.Selling.PedModel, Config.Selling.Location.x, Config.Selling.Location.y, Config.Selling.Location.z, true, false)
-    SetEntityHeading(butcherPed, Config.Selling.Location.w)
+    local pedModel = Config.Selling.PedModel
+    local pedCoords = Config.Selling.Location
+    lib.requestModel(pedModel, 10000)
+    butcherPed = CreatePed(0, pedModel, pedCoords.x, pedCoords.y, pedCoords.z, true, false)
+    SetEntityHeading(butcherPed, pedCoords.w)
     FreezeEntityPosition(butcherPed, true)
     SetEntityInvincible(butcherPed, true)
     SetBlockingOfNonTemporaryEvents(butcherPed, true)
