@@ -40,7 +40,7 @@ return {
             heading  = 31.0,
             icon     = 'fa-solid fa-clipboard',
             label    = 'Toggle Duty',
-            event    = 'lusty94_butcher:client:ToggleDuty',
+            serverEvent    = 'QBCore:ToggleDuty',
             distance = 1.5,
         },
         { -- Clothing

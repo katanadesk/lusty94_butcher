@@ -898,11 +898,6 @@ end)
 
 
 -----------------------------------------< JOB & MANAGEMENT >-----------------------------------------
-RegisterNetEvent("lusty94_butcher:client:ToggleDuty", function()
-    TriggerServerEvent("QBCore:ToggleDuty")
-end)
-
-
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     PlayerData = QBX.PlayerData
     PlayerJob = PlayerData.job

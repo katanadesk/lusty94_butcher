@@ -12,6 +12,7 @@ for _, v in pairs(config.jobAreas) do
                 name = v.name,
                 groups = config.jobName,
                 event = v.event,
+                serverEvent = v.serverEvent,
                 label = v.label,
                 icon = v.icon,
                 distance = v.distance,
