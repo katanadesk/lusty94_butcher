@@ -904,14 +904,13 @@ end)
 
 
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
-    QBCore.Functions.GetPlayerData(function(PlayerData)
-        PlayerJob = PlayerData.job
-        if PlayerData.job.onduty then
-            if PlayerJob.type == config.jobName then
-                TriggerServerEvent("QBCore:ToggleDuty")
-            end
+    PlayerData = QBX.PlayerData
+    PlayerJob = PlayerData.job
+    if PlayerJob.onduty then
+        if PlayerJob.type == config.jobName then
+            TriggerServerEvent('QBCore:ToggleDuty')
         end
-    end)
+    end
 end)
 
 RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
