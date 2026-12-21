@@ -1,3 +1,4 @@
+lib.versionCheck('katanadesk/lusty94_butcher')
 local config = require 'shared.config'
 local QBCore = exports['qb-core']:GetCoreObject()
 
@@ -395,27 +396,3 @@ RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
         end
     end
 end)
-
-
-
-
---------------< VERSION CHECK >-------------
-
-local function checkVersion()
-    PerformHttpRequest('https://raw.githubusercontent.com/katanadesk/version/main/butcher/version.txt', function(err, newestVersion, headers)
-        local currentVersion = GetResourceMetadata(GetCurrentResourceName(), 'version')
-        if not newestVersion then
-            print(string.format('^1[Lusty94_Butcher]^7: %s', locale('console_version_error')))
-            return
-        end
-        newestVersion = newestVersion:gsub('%s+', '')
-        currentVersion = currentVersion and currentVersion:gsub('%s+', '') or locale('console_version_unknown')
-        if newestVersion == currentVersion then
-            print(string.format('^2[Lusty94_Butcher]^7: ^6%s^7 (^2v%s^7)', locale('console_version_latest'), currentVersion))
-        else
-            print(string.format('^2[Lusty94_Butcher]^7: ^3%s ^1v%s^7 | ^2%s ^2v%s^7\n^1%s^7', locale('console_version_current'), currentVersion, locale('console_version_newest'), newestVersion, locale('console_version_update')))
-        end
-    end)
-end
-
-checkVersion()
