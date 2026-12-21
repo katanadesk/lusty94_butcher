@@ -73,8 +73,8 @@ RegisterNetEvent('lusty94_butcher:client:PickChicken', function()
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
-                    disable = { car = true, move = true, }, 
-                    anim = { dict = config.pickChicken.dict, clip = config.pickChicken.anim,},
+                    disable = { car = true, move = true }, 
+                    anim = { dict = config.pickChicken.dict, clip = config.pickChicken.anim },
                 }) then
                     local playerPed = PlayerPedId()
                     local playerCoords = GetEntityCoords(playerPed)
@@ -119,8 +119,8 @@ RegisterNetEvent('lusty94_butcher:client:PluckChicken', function()
                     position = 'bottom', 
                     useWhileDead = false, 
                     canCancel = true, 
-                    disable = { car = true, move = true, },
-                    anim = { dict = config.pluckChicken.dict, clip = config.pluckChicken.anim,},
+                    disable = { car = true, move = true },
+                    anim = { dict = config.pluckChicken.dict, clip = config.pluckChicken.anim },
                 }) then
                     TriggerServerEvent('lusty94_butcher:server:PluckChicken')
                     exports.qbx_core:Notify(locale('butcher'), 'success', 5000, locale('plucked_chicken'))
@@ -174,7 +174,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChicken', amount)
                                         busy = false
@@ -235,7 +235,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenBreast', amount)
                                         busy = false
@@ -296,7 +296,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenThighs', amount)
                                         busy = false
@@ -357,7 +357,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenWings', amount)
                                         busy = false
@@ -418,7 +418,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenDrumSticks', amount)
                                         busy = false
@@ -479,7 +479,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim,},
+                                        anim = { dict = config.processChicken.dict, clip = config.processChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:ProcessChickenLegs', amount)
                                         busy = false
@@ -542,7 +542,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenBreast', amount)
                                         busy = false
@@ -603,7 +603,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenThighs', amount)
                                         busy = false
@@ -664,7 +664,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenWings', amount)
                                         busy = false
@@ -725,7 +725,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenDrumSticks', amount)
                                         busy = false
@@ -786,7 +786,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                                         useWhileDead = false,
                                         canCancel = true,
                                         disable = { car = true, move = true },
-                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim,},
+                                        anim = { dict = config.packChicken.dict, clip = config.packChicken.anim },
                                     }) then
                                         TriggerServerEvent('lusty94_butcher:server:PackChickenLegs', amount)
                                         busy = false
@@ -858,11 +858,11 @@ RegisterNetEvent('lusty94_butcher:client:SellItems', function()
                 description = locale('dialog_seller_description'),
                 icon = 'arrow-right', 
                 options = { 
-                    {value = 'chickenbreastpack',       label = locale('sell_option_breast'), },
-                    {value = 'chickenthighspack',       label = locale('sell_option_thighs'), },
-                    {value = 'chickenwingspack',        label = locale('sell_option_wings'), },
-                    {value = 'chickendrumstickspack',   label = locale('sell_option_drumsticks'), },
-                    {value = 'chickenlegspack',         label = locale('sell_option_legs'), },
+                    { value = 'chickenbreastpack',       label = locale('sell_option_breast') },
+                    { value = 'chickenthighspack',       label = locale('sell_option_thighs') },
+                    { value = 'chickenwingspack',        label = locale('sell_option_wings') },
+                    { value = 'chickendrumstickspack',   label = locale('sell_option_drumsticks') },
+                    { value = 'chickenlegspack',         label = locale('sell_option_legs') },
                 }, 
             },
         })
