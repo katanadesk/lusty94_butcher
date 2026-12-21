@@ -27,12 +27,6 @@ Config.CoreSettings = {
     Job = {
         Name = 'butcher', -- name of job in jobs.lua
     },
-    Clothing = {
-        Type = 'qb' -- clothing type, support for qb-clothing and illenium-appearance
-        --use 'qb' for qb-clothing
-        --use 'illenium' for illenium-appearance
-        --use 'custom' for your own clothing script - edit the following event: 'lusty94_butcher:client:changeClothes' and add your own methods
-    }, 
     Timers = {
         Pick = 5000, -- time to pick chicken
         Pluck = 10000, -- time to pluck chicken
@@ -60,7 +54,7 @@ Config.InteractionLocations = {
             heading = 120.14,
             icon = 'fa-solid fa-shirt',
             label = 'Change Clothing',
-            event = 'lusty94_butcher:client:changeClothes',
+            event = 'qb-clothing:client:openOutfitMenu',
             distance = 1.5,
         },
         {

@@ -1,5 +1,4 @@
 local QBCore = exports['qb-core']:GetCoreObject()
-local ClothingType = Config.CoreSettings.Clothing.Type
 local onDuty, busy = true, false
 PlayerJob = {}
 
@@ -923,15 +922,6 @@ RegisterNetEvent('QBCore:Client:SetDuty', function(duty)
     onDuty = duty
 end)
 
-RegisterNetEvent('lusty94_butcher:client:changeClothes', function()
-    if ClothingType == 'qb' then
-        TriggerEvent('qb-clothing:client:openOutfitMenu')
-    elseif ClothingType == 'illenium' then
-        TriggerEvent('qb-clothing:client:openOutfitMenu') -- illenium has backwards compat built in just make sure you have followed docs for illenium    
-    elseif ClothingType == 'custom' then
-        -- insert your own custom code for opening outfit menu in your clothing script
-    end
-end)
 
 
 --dont touch
