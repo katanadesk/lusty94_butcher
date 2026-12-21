@@ -18,14 +18,9 @@ Config.DebugPoly = false -- displays polyzone locations
 
 
 --Blip Settings
-Config.Blips = {
-    {
-        useblip = true,
-        colour = 5,
-        id = 310,
-        coords = vector3(-73.59, 6267.08, 31.32),
-        scale = 0.7,
-    },
+Config.Blip = {
+    enable = true,
+    coords = vector4(-71.64, 6266.92, 31.20, 27.88),
 }
 
 Config.CoreSettings = {

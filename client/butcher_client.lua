@@ -9,21 +9,17 @@ PlayerJob = {}
 
 
 --blips
-CreateThread(function()
-    for _, v in pairs(Config.Blips) do
-        if v.useblip then
-            v.blip = AddBlipForCoord(v.coords.x, v.coords.y, v.coords.z)
-            SetBlipSprite(v.blip, v.id)
-            SetBlipDisplay(v.blip, 4)
-            SetBlipScale(v.blip, v.scale)
-            SetBlipColour(v.blip, v.colour)
-            SetBlipAsShortRange(v.blip, true)
-            BeginTextCommandSetBlipName('STRING')
-            AddTextComponentString(locale('blip_title'))
-            EndTextCommandSetBlipName(v.blip)
-        end
-    end
-end)
+local function createButcherBlip()
+    if not Config.Blip.enable then return end
+    local ButcherBlip = AddBlipForCoord(Config.Blip.coords.x, Config.Blip.coords.y, Config.Blip.coords.z)
+    SetBlipSprite(ButcherBlip, 310)
+    SetBlipColour(ButcherBlip, 5)
+    SetBlipScale(ButcherBlip, 0.8)
+    SetBlipAsShortRange(ButcherBlip, true)
+    BeginTextCommandSetBlipName('STRING')
+    AddTextComponentString('Cluckin Bell Butchers')
+    EndTextCommandSetBlipName(ButcherBlip)
+end
 
 --selling ped
 CreateThread(function()
@@ -937,6 +933,10 @@ end)
 
 
 --dont touch
+CreateThread(function()
+    createButcherBlip()
+end)
+
 AddEventHandler('onResourceStop', function(resource)
 	if resource == GetCurrentResourceName() then
         busy = false
