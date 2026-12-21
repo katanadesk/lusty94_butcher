@@ -22,7 +22,7 @@ local function createButcherBlip()
 end
 
 --selling ped
-CreateThread(function()
+local function createButcherPed()
     lib.requestModel(Config.Selling.PedModel, 10000)
     butcherPed = CreatePed(0, Config.Selling.PedModel, Config.Selling.Location.x, Config.Selling.Location.y, Config.Selling.Location.z, true, false)
     SetEntityHeading(butcherPed, Config.Selling.Location.w)
@@ -40,7 +40,7 @@ CreateThread(function()
             distance = 2.0,
         }
     })
-end)
+end
 
 
 
@@ -935,6 +935,7 @@ end)
 --dont touch
 CreateThread(function()
     createButcherBlip()
+    createButcherPed()
 end)
 
 AddEventHandler('onResourceStop', function(resource)
