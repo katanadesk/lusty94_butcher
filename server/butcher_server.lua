@@ -402,8 +402,8 @@ end)
 --------------< VERSION CHECK >-------------
 
 local function checkVersion()
-    PerformHttpRequest('https://raw.githubusercontent.com/katanadesk/versions/butcher/versions.txt', function(err, newestVersion, headers)
-        local currentVersion = GetResourceMetadata(GetCurrentResourceName(), 'versions')
+    PerformHttpRequest('https://raw.githubusercontent.com/katanadesk/version/main/butcher/version.txt', function(err, newestVersion, headers)
+        local currentVersion = GetResourceMetadata(GetCurrentResourceName(), 'version')
         if not newestVersion then
             print(string.format('^1[Lusty94_Butcher]^7: %s', locale('console_version_error')))
             return
