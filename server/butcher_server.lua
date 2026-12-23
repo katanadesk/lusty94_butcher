@@ -1,6 +1,51 @@
 lib.versionCheck('katanadesk/lusty94_butcher')
 local config = require 'shared.config'
+local callbackData = require 'shared.callback'
 local QBCore = exports['qb-core']:GetCoreObject()
+local allowedItems = callbackData.allowedItems
+
+local function getItemCount(src, item)
+    return exports.ox_inventory:GetItemCount(src, item) or 0
+end
+
+local function validAmount(amount)
+    if type(amount) ~= 'number' or amount ~= math.floor(amount) then
+        return nil
+    end
+    if amount < 1 or amount > 50 then
+        return nil
+    end
+    return amount
+end
+
+local actionCooldown = {}
+
+local function cooldownActive(src)
+    local now = GetGameTimer()
+    if actionCooldown[src] and now - actionCooldown[src] < 500 then
+        return true
+    end
+    actionCooldown[src] = now
+    return false
+end
+
+local function consumeItems(src, requirements)
+    for _, requirement in ipairs(requirements) do
+        if getItemCount(src, requirement.item) < requirement.amount then
+            return false
+        end
+    end
+
+    for _, requirement in ipairs(requirements) do
+        if requirement.remove ~= false then
+            if not exports.ox_inventory:RemoveItem(src, requirement.item, requirement.amount) then
+                return false
+            end
+        end
+    end
+
+    return true
+end
 
 --add items
 local function addItem(src, item, amount)
@@ -20,126 +65,26 @@ local function addItem(src, item, amount)
     end
 end
 
---Gets the amount of a specific item in the player's inventory -- dont touch this its used to display data in the processing menus
-QBCore.Functions.CreateCallback('lusty94_butcher:getPlayerItemAmount', function(source, cb, requiredItems)
-    local Player = QBCore.Functions.GetPlayer(source)
-    local hasAllItems = true
+-- Read-only inventory callback. The client cannot choose arbitrary items or mutate state.
+lib.callback.register('lusty94_butcher:getPlayerItemAmount', function(source, requiredItems)
+    if type(requiredItems) ~= 'table' or #requiredItems < 1 or #requiredItems > 10 then
+        return false
+    end
+
     local amounts = {}
-    if Player then
-        for _, item in pairs(requiredItems) do
-            local playerItem = Player.Functions.GetItemByName(item)
-            if not playerItem or playerItem.amount < 1 then
-                hasAllItems = false
-                break
-            else
-                table.insert(amounts, playerItem.amount)
-            end
+    for _, item in ipairs(requiredItems) do
+        if type(item) ~= 'string' or not allowedItems[item] then
+            return false
         end
-    else
-        hasAllItems = false
-    end    
-    if hasAllItems then
-        cb(amounts) -- Returns table of item amounts
-    else
-        cb(false)
+
+        local count = getItemCount(source, item)
+        if count < 1 then
+            return false
+        end
+        amounts[#amounts + 1] = count
     end
-end)
 
-
---plucked chicken callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:PluckedChicken', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local bird = Player.Functions.GetItemByName("pluckedchicken")
-    if bird and bird.amount >= amount  then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---processed chicken callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ProcessedChicken', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local bird = Player.Functions.GetItemByName("processedchicken")
-    local knife = Player.Functions.GetItemByName("butcherknife")
-    if bird and bird.amount >= amount and knife and knife.amount >= 1 then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---chicken breast & packaging callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ChickenBreast', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local breast = Player.Functions.GetItemByName("chickenbreast")
-    local packaging = Player.Functions.GetItemByName("foodpackaging")
-    if breast and breast.amount >= amount and packaging and packaging.amount >= amount then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---chicken thighs & packaging callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ChickenThighs', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local thigh = Player.Functions.GetItemByName("chickenthighs")
-    local packaging = Player.Functions.GetItemByName("foodpackaging")
-    if thigh and thigh.amount >= amount and packaging and packaging.amount >= amount then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---chicken drumsticks & packaging callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ChickenDrumSticks', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local drumsticks = Player.Functions.GetItemByName("chickendrumsticks")
-    local packaging = Player.Functions.GetItemByName("foodpackaging")
-    if drumsticks and drumsticks.amount >= amount and packaging and packaging.amount >= amount then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---chicken wings & packaging callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ChickenWings', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local wings = Player.Functions.GetItemByName("chickenwings")
-    local packaging = Player.Functions.GetItemByName("foodpackaging")
-    if wings and wings.amount >= amount and packaging and packaging.amount >= amount then
-        cb(true)
-    else
-        cb(false)
-    end
-end)
-
-
---chicken legs & packaging callback
-QBCore.Functions.CreateCallback('lusty94_butcher:get:ChickenLegs', function(source, cb, amount)
-    local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    local legs = Player.Functions.GetItemByName("chickenlegs")
-    local packaging = Player.Functions.GetItemByName("foodpackaging")
-    if legs and legs.amount >= amount and packaging and packaging.amount >= amount then
-        cb(true)
-    else
-        cb(false)
-    end
+    return amounts
 end)
 
 
@@ -151,6 +96,12 @@ end)
 RegisterNetEvent('lusty94_butcher:server:GiveItems', function(args, amount)
     local args = tonumber(args)
     local src = source
+    if args == 2 then
+        amount = validAmount(amount)
+        if not amount then return end
+    elseif args ~= 1 then
+        return
+    end
     local Player = QBCore.Functions.GetPlayer(src)
     if Player then
         if args == 1 then
@@ -164,9 +115,12 @@ end)
 --pluck chicken
 RegisterNetEvent('lusty94_butcher:server:PluckChicken', function()
     local src = source
+    if cooldownActive(src) then return end
     local Player = QBCore.Functions.GetPlayer(src)
     if Player then
-        addItem(src, 'pluckedchicken', 1)
+        if exports.ox_inventory:CanCarryItem(src, 'pluckedchicken', 1) then
+            addItem(src, 'pluckedchicken', 1)
+        end
     end
 end)
 
@@ -175,12 +129,12 @@ end)
 --process chicken
 RegisterNetEvent('lusty94_butcher:server:ProcessChicken', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'pluckedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'pluckedchicken', amount = requiredAmount * amount}}) then
         addItem(src, 'processedchicken', returnAmount * amount)
     end
 end)
@@ -189,12 +143,12 @@ end)
 --chicken breast
 RegisterNetEvent('lusty94_butcher:server:ProcessChickenBreast', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenbreast', returnAmount * amount)
     end
 end)
@@ -202,12 +156,12 @@ end)
 --chicken thighs
 RegisterNetEvent('lusty94_butcher:server:ProcessChickenThighs', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenthighs', returnAmount * amount)
     end
 end)
@@ -215,12 +169,12 @@ end)
 --chicken wings
 RegisterNetEvent('lusty94_butcher:server:ProcessChickenWings', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenwings', returnAmount * amount)
     end
 end)
@@ -228,12 +182,12 @@ end)
 --chicken drumsticks
 RegisterNetEvent('lusty94_butcher:server:ProcessChickenDrumSticks', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickendrumsticks', returnAmount * amount)
     end 
 end)
@@ -241,12 +195,12 @@ end)
 --chicken legs
 RegisterNetEvent('lusty94_butcher:server:ProcessChickenLegs', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'processedchicken', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenlegs', returnAmount * amount)
     end 
 end)
@@ -257,14 +211,12 @@ end)
 --chicken breast pack
 RegisterNetEvent('lusty94_butcher:server:PackChickenBreast', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'chickenbreast', requiredAmount * amount)
-        Wait(250)
-        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'chickenbreast', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenbreastpack', returnAmount * amount)
     end 
 end)
@@ -272,14 +224,12 @@ end)
 --chicken thighs pack
 RegisterNetEvent('lusty94_butcher:server:PackChickenThighs', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'chickenthighs', requiredAmount * amount)
-        Wait(250)
-        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'chickenthighs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenthighspack', returnAmount * amount)
     end 
 end)
@@ -287,14 +237,12 @@ end)
 --chicken wings pack
 RegisterNetEvent('lusty94_butcher:server:PackChickenWings', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'chickenwings', requiredAmount * amount)
-        Wait(250)
-        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'chickenwings', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenwingspack', returnAmount * amount)
     end  
 end)
@@ -302,14 +250,12 @@ end)
 --chicken drumsticks pack
 RegisterNetEvent('lusty94_butcher:server:PackChickenDrumSticks', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'chickendrumsticks', requiredAmount * amount)
-        Wait(250)
-        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'chickendrumsticks', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickendrumstickspack', returnAmount * amount)
     end 
 end)
@@ -317,14 +263,12 @@ end)
 --chicken legs pack
 RegisterNetEvent('lusty94_butcher:server:PackChickenLegs', function(amount)
     local src = source
+    amount = validAmount(amount)
+    if not amount then return end
     local Player = QBCore.Functions.GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player then
-        exports.ox_inventory:RemoveItem(src, 'chickenlegs', requiredAmount * amount)
-        Wait(250)
-        exports.ox_inventory:RemoveItem(src, 'foodpackaging', requiredAmount * amount)
-        Wait(250)
+    if Player and consumeItems(src, {{item = 'chickenlegs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenlegspack', returnAmount * amount)
     end 
 end)
