@@ -1,7 +1,6 @@
 lib.versionCheck('katanadesk/lusty94_butcher')
 local config = require 'shared.config'
 local callbackData = require 'shared.callback'
-local QBCore = exports['qb-core']:GetCoreObject()
 local allowedItems = callbackData.allowedItems
 
 local function getItemCount(src, item)
@@ -17,6 +16,23 @@ local function validAmount(amount)
     end
     return amount
 end
+
+local function isOnDuty(player)
+    local playerData = player and player.PlayerData
+    local job = playerData and playerData.job
+    return job and job.name == config.jobName and job.onduty
+end
+
+RegisterNetEvent('qbx_butcher:server:ToggleDuty', function()
+    local src = source
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player then return end
+
+    local job = player.PlayerData.job
+    if job.name ~= config.jobName then return end
+
+    player.Functions.SetJobDuty(not job.onduty)
+end)
 
 local actionCooldown = {}
 
@@ -87,6 +103,30 @@ lib.callback.register('lusty94_butcher:getPlayerItemAmount', function(source, re
     return amounts
 end)
 
+for callbackName, requiredItems in pairs(callbackData.callbackRequirements) do
+    lib.callback.register(callbackName, function(source, amount)
+        amount = validAmount(amount)
+        if not amount then
+            return false
+        end
+
+        local player = exports.qbx_core:GetPlayer(source)
+        if not player or not isOnDuty(player) then
+            return false
+        end
+
+        for _, item in ipairs(requiredItems) do
+            local count = getItemCount(source, item)
+            local required = callbackName == 'lusty94_butcher:get:ProcessedChicken' and item == 'butcherknife' and 1 or amount
+            if count < required then
+                return false
+            end
+        end
+
+        return true
+    end)
+end
+
 
 
 --------------------------------< EVENTS >-------------------------
@@ -102,8 +142,8 @@ RegisterNetEvent('lusty94_butcher:server:GiveItems', function(args, amount)
     elseif args ~= 1 then
         return
     end
-    local Player = QBCore.Functions.GetPlayer(src)
-    if Player then
+    local Player = exports.qbx_core:GetPlayer(src)
+    if Player and isOnDuty(Player) then
         if args == 1 then
             addItem(src, 'butcherknife', 1)
         elseif args == 2 then
@@ -116,8 +156,8 @@ end)
 RegisterNetEvent('lusty94_butcher:server:PluckChicken', function()
     local src = source
     if cooldownActive(src) then return end
-    local Player = QBCore.Functions.GetPlayer(src)
-    if Player then
+    local Player = exports.qbx_core:GetPlayer(src)
+    if Player and isOnDuty(Player) then
         if exports.ox_inventory:CanCarryItem(src, 'pluckedchicken', 1) then
             addItem(src, 'pluckedchicken', 1)
         end
@@ -131,10 +171,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChicken', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'pluckedchicken', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'pluckedchicken', amount = requiredAmount * amount}}) then
         addItem(src, 'processedchicken', returnAmount * amount)
     end
 end)
@@ -145,10 +185,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenBreast', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
+    if Player and isOnDuty(Player) and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenbreast', returnAmount * amount)
     end
 end)
@@ -158,10 +198,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenThighs', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
+    if Player and isOnDuty(Player) and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenthighs', returnAmount * amount)
     end
 end)
@@ -171,10 +211,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenWings', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
+    if Player and isOnDuty(Player) and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenwings', returnAmount * amount)
     end
 end)
@@ -184,10 +224,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenDrumSticks', function(amo
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
+    if Player and isOnDuty(Player) and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickendrumsticks', returnAmount * amount)
     end 
 end)
@@ -197,10 +237,10 @@ RegisterNetEvent('lusty94_butcher:server:ProcessChickenLegs', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 2
-    if Player and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
+    if Player and isOnDuty(Player) and consumeItems(src,     {{item = 'processedchicken', amount = requiredAmount * amount}, {item = 'butcherknife', amount = 1, remove = false}}) then
         addItem(src, 'chickenlegs', returnAmount * amount)
     end 
 end)
@@ -213,10 +253,10 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenBreast', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'chickenbreast', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'chickenbreast', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenbreastpack', returnAmount * amount)
     end 
 end)
@@ -226,10 +266,10 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenThighs', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'chickenthighs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'chickenthighs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenthighspack', returnAmount * amount)
     end 
 end)
@@ -239,10 +279,10 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenWings', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'chickenwings', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'chickenwings', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenwingspack', returnAmount * amount)
     end  
 end)
@@ -252,10 +292,10 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenDrumSticks', function(amount
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'chickendrumsticks', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'chickendrumsticks', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickendrumstickspack', returnAmount * amount)
     end 
 end)
@@ -265,10 +305,10 @@ RegisterNetEvent('lusty94_butcher:server:PackChickenLegs', function(amount)
     local src = source
     amount = validAmount(amount)
     if not amount then return end
-    local Player = QBCore.Functions.GetPlayer(src)
+    local Player = exports.qbx_core:GetPlayer(src)
     local requiredAmount = 1
     local returnAmount = 1
-    if Player and consumeItems(src, {{item = 'chickenlegs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
+    if Player and isOnDuty(Player) and consumeItems(src, {{item = 'chickenlegs', amount = requiredAmount * amount}, {item = 'foodpackaging', amount = requiredAmount * amount}}) then
         addItem(src, 'chickenlegspack', returnAmount * amount)
     end 
 end)
@@ -280,63 +320,30 @@ end)
 --Sell chicken
 RegisterNetEvent('lusty94_butcher:server:SellItems', function(item)
     local src = source
-    local Player = QBCore.Functions.GetPlayer(src)
-    if Player then
-        if item == 'chickenbreastpack' then
-            local price = config.sellingItems.chickenBreast.price
-            local itemName = Player.Functions.GetItemByName('chickenbreastpack')
-            if itemName then
-                local itemCount = itemName.amount
-                exports.ox_inventory:RemoveItem(src, 'chickenbreastpack', itemCount)
-                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
-            end
-        elseif item == 'chickenthighspack' then
-            local price = config.sellingItems.chickenThighs.price
-            local itemName = Player.Functions.GetItemByName('chickenthighspack')
-            if itemName then
-                local itemCount = itemName.amount
-                exports.ox_inventory:RemoveItem(src, 'chickenthighspack', itemCount)
-                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
-            end
-        elseif item == 'chickenwingspack' then
-            local price = config.sellingItems.chickenWings.price
-            local itemName = Player.Functions.GetItemByName('chickenwingspack')
-            if itemName then
-                local itemCount = itemName.amount
-                exports.ox_inventory:RemoveItem(src, 'chickenwingspack', itemCount)
-                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
-            end
-        elseif item == 'chickendrumstickspack' then
-            local price = config.sellingItems.chickenDrumsticks.price
-            local itemName = Player.Functions.GetItemByName('chickendrumstickspack')
-            if itemName then
-                local itemCount = itemName.amount
-                exports.ox_inventory:RemoveItem(src, 'chickendrumstickspack', itemCount)
-                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
-            end
-        elseif item == 'chickenlegspack' then
-            local price = config.sellingItems.chickenLegs.price
-            local itemName = Player.Functions.GetItemByName('chickenlegspack')
-            if itemName then
-                local itemCount = itemName.amount
-                exports.ox_inventory:RemoveItem(src, 'chickenlegspack', itemCount)
-                exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
-                exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
-            else
-                exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
-            end
-        end
+    local player = exports.qbx_core:GetPlayer(src)
+    if not player or not isOnDuty(player) then return end
+
+    local sellingItems = {
+        chickenbreastpack = config.sellingItems.chickenBreast.price,
+        chickenthighspack = config.sellingItems.chickenThighs.price,
+        chickenwingspack = config.sellingItems.chickenWings.price,
+        chickendrumstickspack = config.sellingItems.chickenDrumsticks.price,
+        chickenlegspack = config.sellingItems.chickenLegs.price,
+    }
+    local price = type(item) == 'string' and sellingItems[item]
+    if not price then
+        exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
+        return
+    end
+
+    local itemCount = getItemCount(src, item)
+    if itemCount < 1 then
+        exports.qbx_core:Notify(src, locale('butcher'), 'error', 5000, locale('nothing_to_sell'))
+        return
+    end
+
+    if exports.ox_inventory:RemoveItem(src, item, itemCount) then
+        exports.qbx_core:AddMoney(src, 'cash', price * itemCount)
+        exports.qbx_core:Notify(src, locale('butcher'), 'success', 5000, locale('earned', config.cashSymbol, price * itemCount))
     end
 end)

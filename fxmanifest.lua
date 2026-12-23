@@ -6,13 +6,20 @@ author 'Lusty94'
 
 name "lusty94_butcher"
 
-description 'Butcher Job Script For QB Core'
+description 'Butcher job script for qbx_core, ox_lib and ox_inventory'
 
 version '2.2.0'
 
 lua54 'yes'
 
 ox_lib 'locale'
+
+dependencies {
+    'qbx_core',
+    'ox_lib',
+    'ox_inventory',
+    'ox_target',
+}
 
 shared_scripts {
     '@ox_lib/init.lua',

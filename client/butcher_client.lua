@@ -1,20 +1,13 @@
 local config = require 'shared.config'
-local callbackData = require 'shared.callback'
-local onDuty, busy = true, false
+local onDuty, busy = false, false
 PlayerJob = {}
 
-local function triggerCallback(name, cb, ...)
+local function requestCallback(name, cb, ...)
     local args = {...}
 
     if name == 'lusty94_butcher:getPlayerItemAmount' then
         local amounts = lib.callback.await(name, false, args[1])
         cb(amounts)
-        return
-    end
-
-    local requiredItems = callbackData.callbackRequirements[name]
-    if not requiredItems then
-        cb(false)
         return
     end
 
@@ -24,28 +17,8 @@ local function triggerCallback(name, cb, ...)
         return
     end
 
-    local amounts = lib.callback.await('lusty94_butcher:getPlayerItemAmount', false, requiredItems)
-    if not amounts then
-        cb(false)
-        return
-    end
-
-    if name == 'lusty94_butcher:get:ProcessedChicken' then
-        if amounts[1] < amount or amounts[2] < 1 then
-            cb(false)
-            return
-        end
-    elseif amounts[1] < amount then
-        cb(false)
-        return
-    end
-
-    if #amounts > 1 and name ~= 'lusty94_butcher:get:ProcessedChicken' and amounts[2] < amount then
-        cb(false)
-        return
-    end
-
-    cb(true)
+    local result = lib.callback.await(name, false, amount)
+    cb(result)
 end
 
 
@@ -196,7 +169,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -207,7 +180,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChicken', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:PluckedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:PluckedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -257,7 +230,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -268,7 +241,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenBreast', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -318,7 +291,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -329,7 +302,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenThighs', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -379,7 +352,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -390,7 +363,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenWings', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -440,7 +413,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -451,7 +424,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenDrumSticks', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -501,7 +474,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_process_title'), {
@@ -512,7 +485,7 @@ RegisterNetEvent('lusty94_butcher:client:ProcessChickenLegs', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ProcessedChicken', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -564,7 +537,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_pack_title'), {
@@ -575,7 +548,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenBreast', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ChickenBreast', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ChickenBreast', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -625,7 +598,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_pack_title'), {
@@ -636,7 +609,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenThighs', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ChickenThighs', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ChickenThighs', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -686,7 +659,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_pack_title'), {
@@ -697,7 +670,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenWings', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ChickenWings', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ChickenWings', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -747,7 +720,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_pack_title'), {
@@ -758,7 +731,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenDrumSticks', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ChickenDrumSticks', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ChickenDrumSticks', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -808,7 +781,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
         if busy then
             exports.qbx_core:Notify(locale('butcher'), 'error', 5000, locale('busy'))
         else
-            triggerCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
+            requestCallback('lusty94_butcher:getPlayerItemAmount', function(amounts)
                 if amounts then
                     local minAmount = math.min(math.floor(amounts[1] / requiredAmount))
                     local input = lib.inputDialog(locale('dialog_pack_title'), {
@@ -819,7 +792,7 @@ RegisterNetEvent('lusty94_butcher:client:PackChickenLegs', function()
                     if input then
                         local amount = tonumber(input[2])
                         if amount and amount > 0 then
-                            triggerCallback('lusty94_butcher:get:ChickenLegs', function(HasItems)
+                            requestCallback('lusty94_butcher:get:ChickenLegs', function(HasItems)
                                 if HasItems then
                                     busy = true
                                     lockInventory(true)
@@ -945,20 +918,12 @@ end)
 RegisterNetEvent('QBCore:Client:OnPlayerLoaded', function()
     PlayerData = QBX.PlayerData
     PlayerJob = PlayerData.job
-    if PlayerJob.onduty then
-        if PlayerJob.type == config.jobName then
-            TriggerServerEvent('QBCore:ToggleDuty')
-        end
-    end
+    onDuty = PlayerJob and PlayerJob.name == config.jobName and PlayerJob.onduty or false
 end)
 
 RegisterNetEvent('QBCore:Client:OnJobUpdate', function(JobInfo)
     PlayerJob = JobInfo
-    onDuty = PlayerJob.onduty
-end)
-
-RegisterNetEvent('QBCore:Client:SetDuty', function(duty)
-    onDuty = duty
+    onDuty = JobInfo.name == config.jobName and JobInfo.onduty
 end)
 
 
