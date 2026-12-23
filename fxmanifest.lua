@@ -17,6 +17,7 @@ ox_lib 'locale'
 shared_scripts {
     '@ox_lib/init.lua',
     '@qbx_core/modules/lib.lua', -- the qbx table: plates, vehicles, drawText and more
+    'shared/types.lua',
 }
 
 client_script {
@@ -34,6 +35,7 @@ server_scripts {
 
 files {
     'shared/config.lua',
+    'shared/callback.lua',
     'locales/*.json',
 }
 
